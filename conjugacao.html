@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Treino de conjugação</title>
+<style>
+  :root {
+    --bg: #2B2620; --panel: #362F27; --panel-line: #46392A;
+    --card: #FBF6EC; --card-line: #E4DAC2; --ink: #2B2620; --ink-soft: #7A6F5E;
+    --blue: #3D5A80; --rust: #B5502E; --green: #4B7B54; --red: #A6423A; --gold: #C9A227;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: #EFE8D8; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
+  .brand { font-family: Georgia, 'Palatino Linotype', serif; font-size: 26px; margin: 0 0 4px; }
+  .brand .dot { color: var(--rust); }
+  .sub { font-family: 'Courier New', monospace; font-size: 12px; color: #B9AF9A; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 20px; }
+  .tabs { display: flex; gap: 2px; margin-bottom: 22px; border-bottom: 2px solid var(--panel-line); }
+  .tab-btn { font-family: 'Courier New', monospace; font-size: 13px; background: transparent; border: none; color: #B9AF9A; padding: 10px 16px 12px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; text-transform: uppercase; }
+  .tab-btn.active { color: #FBF6EC; border-bottom-color: var(--rust); }
+  .tab-btn:hover:not(.active) { color: #DCD3BE; }
+  .panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 6px; padding: 20px; margin-bottom: 18px; }
+  .panel h2 { font-family: Georgia, serif; font-size: 17px; margin: 0 0 14px; color: #F2ECDD; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input[type=text], select { background: #21201B; border: 1px solid #4A4032; color: #F2ECDD; padding: 9px 10px; border-radius: 4px; font-size: 14px; font-family: inherit; }
+  label.chk { font-size: 13px; color: #DCD3BE; display: flex; align-items: center; gap: 6px; }
+  button { background: var(--blue); color: #fff; border: none; padding: 9px 16px; border-radius: 4px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  button:hover { filter: brightness(1.12); }
+  button.secondary { background: #4A4032; }
+  button.rust { background: var(--rust); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  .mode-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
+  .mode-btn { flex: 1; padding: 12px; border-radius: 6px; border: 1px solid #4A4032; background: #21201B; color: #B9AF9A; text-align: center; cursor: pointer; font-family: 'Courier New', monospace; font-size: 13px; }
+  .mode-btn.active { background: var(--rust); border-color: var(--rust); color: #fff; }
+  .status-msg { font-size: 12px; color: var(--gold); margin-top: 8px; font-family: 'Courier New', monospace; }
+  .empty-hint { font-size: 13px; color: #8C8270; font-style: italic; padding: 14px 0; }
+  .speak-btn { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; background: transparent; border: 1px solid var(--blue); color: var(--blue); border-radius: 50%; cursor: pointer; vertical-align: middle; margin-left: 6px; flex-shrink: 0; }
+  .speak-btn:hover { background: var(--blue); color: #fff; }
+  .speak-btn svg { width: 12px; height: 12px; }
+
+  /* Treino */
+  .practice-card { background: var(--card); color: var(--ink); border-radius: 10px; padding: 34px 26px; text-align: center; box-shadow: 0 6px 0 var(--card-line); }
+  .progress-row { display: flex; justify-content: space-between; font-family: 'Courier New', monospace; font-size: 12px; color: var(--ink-soft); margin-bottom: 14px; }
+  .prompt-pt { font-family: Georgia, serif; font-size: 20px; margin-bottom: 10px; }
+  .prompt-sentence { font-family: Georgia, serif; font-size: 20px; margin-bottom: 6px; }
+  .prompt-sentence .gap { display: inline-block; min-width: 70px; border-bottom: 2px dashed var(--ink-soft); }
+  .prompt-audio-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 18px; }
+  .big-speak-btn { background: var(--blue); color: #fff; border: none; border-radius: 50%; width: 60px; height: 60px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .big-speak-btn svg { width: 24px; height: 24px; }
+  .letters { font-family: 'Courier New', monospace; font-size: 26px; letter-spacing: 4px; min-height: 36px; margin: 16px 0; }
+  .letters .pending { color: #C9BFA8; }
+  .letters .correct { color: var(--green); font-weight: bold; }
+  .letters .incorrect { color: var(--red); font-weight: bold; text-decoration: underline; }
+  .type-input { width: 100%; font-family: 'Courier New', monospace; font-size: 20px; text-align: center; padding: 12px; border-radius: 6px; border: 2px solid var(--card-line); background: #fff; color: var(--ink); }
+  .accents-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .accent-btn { background: #21201B; color: #DCD3BE; border: 1px solid #4A4032; border-radius: 4px; padding: 6px 10px; font-size: 15px; cursor: pointer; }
+  .practice-actions { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+  .feedback-msg { font-family: 'Courier New', monospace; font-size: 12px; margin-top: 10px; min-height: 16px; }
+  .feedback-msg.ok { color: var(--green); }
+  .feedback-msg.bad { color: var(--red); }
+  .answer-reveal { font-family: Georgia, serif; font-size: 18px; color: var(--rust); margin-top: 10px; }
+  .tag { font-family: 'Courier New', monospace; font-size: 11px; color: var(--ink-soft); }
+  .summary-stat { font-family: 'Courier New', monospace; font-size: 15px; margin: 6px 0; }
+
+  /* Referência */
+  .ref-modo-tabs, .ref-tempo-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .ref-tab { font-family: 'Courier New', monospace; font-size: 12px; padding: 6px 12px; border-radius: 4px; background: #21201B; border: 1px solid #4A4032; color: #B9AF9A; cursor: pointer; }
+  .ref-tab.active { background: var(--gold); color: #2B2620; border-color: var(--gold); font-weight: bold; }
+  .verb-block { background: var(--card); color: var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 14px; border-left: 4px solid var(--blue); }
+  .verb-title { font-family: Georgia, serif; font-size: 18px; font-weight: bold; margin-bottom: 8px; }
+  .verb-title .meaning { font-size: 14px; color: var(--ink-soft); font-weight: normal; }
+  .conj-row { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--card-line); font-size: 14px; }
+  .conj-row:last-child { border-bottom: none; }
+  .conj-person { font-family: 'Courier New', monospace; font-size: 12px; color: var(--ink-soft); width: 90px; flex-shrink: 0; }
+  .conj-form { font-weight: bold; }
+  .conj-example { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="brand">Conjuga<span class="dot">.</span>ção</p>
+  <p class="sub">treino e referência de verbos em francês</p>
+  <div class="tabs" id="tabs"></div>
+  <div id="content"></div>
+</div>
+
+<script>
+const RUNNING_IN_CLAUDE = typeof window.storage !== 'undefined';
+async function storeGet(key) {
+  if (RUNNING_IN_CLAUDE) { try { const r = await window.storage.get(key, false); return r ? r.value : null; } catch (e) { return null; } }
+  return localStorage.getItem('conjugacao:' + key);
+}
+async function storeSet(key, value) {
+  if (RUNNING_IN_CLAUDE) { try { await window.storage.set(key, value, false); } catch (e) {} return; }
+  try { localStorage.setItem('conjugacao:' + key, value); } catch (e) {}
+}
+
+let entries = []; // {id, infinitive, meaning, mood, tense, person, form, exampleFr, examplePt}
+let currentTab = 'importar';
+
+// Treino state
+let trainSettings = { mood: 'todos', tense: 'todos', verb: 'todos', mode: 'meaning' };
+let trainScreen = 'setup';
+let queue = [];
+let qIndex = 0;
+let typed = '';
+let sessionCorrect = 0;
+let sessionWrong = 0;
+let feedback = { text: '', kind: '' };
+let revealAnswer = false;
+let hasPlayedAudioOnce = false;
+
+// Referência state
+let refMood = null;
+let refTense = null;
+
+const SPEAK_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16.5 12c0-1.77-.77-3.29-2-4.24v8.48c1.23-.95 2-2.47 2-4.24z"/></svg>';
+const ACCENTS = ['à','â','ç','é','è','ê','ë','î','ï','ô','œ','ù','û','ü'];
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function speak(text, code) {
+  if (!text || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = code || 'fr-FR';
+  window.speechSynthesis.speak(u);
+}
+function escapeHtml(s) { return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function norm(s) { return (s || '').trim().toLowerCase(); }
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function blankSentence(sentence, form) {
+  const idx = sentence.toLowerCase().indexOf(form.toLowerCase());
+  if (idx < 0) return sentence;
+  return escapeHtml(sentence.slice(0, idx)) + '<span class="gap">&nbsp;</span>' + escapeHtml(sentence.slice(idx + form.length));
+}
+
+async function loadEntries() {
+  try { const raw = await storeGet('entries'); if (raw) entries = JSON.parse(raw); } catch (e) { entries = []; }
+}
+async function saveEntries() { await storeSet('entries', JSON.stringify(entries)); }
+
+function moods() { return Array.from(new Set(entries.map(e => e.mood))); }
+function tenses(mood) { return Array.from(new Set(entries.filter(e => mood === 'todos' || e.mood === mood).map(e => e.tense))); }
+function verbsList() { return Array.from(new Set(entries.map(e => e.infinitive))).sort(); }
+
+function trainPool() {
+  return entries.filter(e =>
+    (trainSettings.mood === 'todos' || e.mood === trainSettings.mood) &&
+    (trainSettings.tense === 'todos' || e.tense === trainSettings.tense) &&
+    (trainSettings.verb === 'todos' || e.infinitive === trainSettings.verb)
+  );
+}
+
+function render() {
+  renderTabs();
+  const content = document.getElementById('content');
+  if (currentTab === 'importar') content.innerHTML = importarHtml();
+  else if (currentTab === 'treino') content.innerHTML = treinoHtml();
+  else if (currentTab === 'referencia') content.innerHTML = referenciaHtml();
+  attachHandlers();
+  if (currentTab === 'treino' && trainScreen === 'practice') {
+    const inp = document.getElementById('type-input');
+    if (inp) inp.focus();
+    if (trainSettings.mode === 'dictation' && !hasPlayedAudioOnce) {
+      hasPlayedAudioOnce = true;
+      const e = queue[qIndex];
+      if (e) setTimeout(() => speak(e.exampleFr, 'fr-FR'), 250);
+    }
+  }
+}
+
+function renderTabs() {
+  const tabs = [['importar', 'Importar'], ['treino', 'Treino'], ['referencia', 'Referência']];
+  document.getElementById('tabs').innerHTML = tabs.map(([id, label]) =>
+    `<button class="tab-btn ${currentTab === id ? 'active' : ''}" data-tab="${id}">${label}</button>`
+  ).join('');
+}
+
+function importarHtml() {
+  return `
+    <div class="panel">
+      <h2>Importar conjugações</h2>
+      <p class="status-msg" style="color:#B9AF9A;">Formato: uma linha por forma conjugada, campos separados por ponto e vírgula:</p>
+      <p class="status-msg" style="color:#B9AF9A;">infinitivo;significado;modo;tempo;pessoa;forma;frase_fr;frase_pt</p>
+      <div class="row">
+        <input type="file" id="import-file" accept=".txt,.csv">
+        <button id="import-btn">Importar (soma/atualiza)</button>
+        <button id="clear-btn" class="secondary">Limpar tudo</button>
+      </div>
+      <div id="import-status" class="status-msg"></div>
+      <p class="status-msg" style="color:#B9AF9A; margin-top:10px;">Total carregado: ${entries.length} forma(s) conjugada(s), ${verbsList().length} verbo(s), ${moods().length} modo(s).</p>
+    </div>
+  `;
+}
+
+function treinoHtml() {
+  if (!entries.length) return `<div class="panel"><p class="empty-hint">Importe conjugações na aba Importar primeiro.</p></div>`;
+  if (trainScreen === 'setup') return treinoSetupHtml();
+  if (trainScreen === 'practice') return treinoPracticeHtml();
+  if (trainScreen === 'summary') return treinoSummaryHtml();
+}
+
+function treinoSetupHtml() {
+  const moodOpts = ['todos', ...moods()].map(m => `<option value="${m}" ${trainSettings.mood === m ? 'selected' : ''}>${m === 'todos' ? 'Todos os modos' : m}</option>`).join('');
+  const tenseOpts = ['todos', ...tenses(trainSettings.mood)].map(t => `<option value="${t}" ${trainSettings.tense === t ? 'selected' : ''}>${t === 'todos' ? 'Todos os tempos' : t}</option>`).join('');
+  const verbOpts = ['todos', ...verbsList()].map(v => `<option value="${v}" ${trainSettings.verb === v ? 'selected' : ''}>${v === 'todos' ? 'Todos os verbos' : v}</option>`).join('');
+  const poolCount = trainPool().length;
+  return `
+    <div class="panel">
+      <h2>Configurar treino</h2>
+      <div class="row" style="margin-bottom:10px;">
+        <select id="mood-select">${moodOpts}</select>
+        <select id="tense-select">${tenseOpts}</select>
+        <select id="verb-select">${verbOpts}</select>
+      </div>
+      <div class="mode-toggle">
+        <div class="mode-btn ${trainSettings.mode === 'meaning' ? 'active' : ''}" data-mode="meaning">Português → Francês</div>
+        <div class="mode-btn ${trainSettings.mode === 'dictation' ? 'active' : ''}" data-mode="dictation">Ditado (áudio) → Francês</div>
+      </div>
+      <p class="status-msg" style="color:#B9AF9A;">${poolCount} forma(s) disponível(is) com esse filtro.</p>
+      <button id="start-btn" class="rust" ${poolCount === 0 ? 'disabled' : ''}>Iniciar treino</button>
+    </div>
+  `;
+}
+
+function treinoPracticeHtml() {
+  const e = queue[qIndex];
+  const target = norm(e.form);
+  let lettersHtml = '';
+  for (let i = 0; i < target.length; i++) {
+    const tc = typed[i];
+    let cls = 'pending', display = '_';
+    if (tc !== undefined) { display = tc; cls = tc === target[i] ? 'correct' : 'incorrect'; }
+    lettersHtml += `<span class="${cls}">${escapeHtml(display)}</span>`;
+  }
+  if (typed.length > target.length) lettersHtml += `<span class="incorrect">${escapeHtml(typed.slice(target.length))}</span>`;
+
+  const promptHtml = trainSettings.mode === 'meaning' ? `
+    <div class="prompt-pt">${escapeHtml(e.examplePt)}</div>
+    <div class="prompt-sentence">${blankSentence(e.exampleFr, e.form)}</div>
+    <div class="tag">${escapeHtml(e.mood)} · ${escapeHtml(e.tense)} · ${escapeHtml(e.person)} · ${escapeHtml(e.infinitive)}</div>
+  ` : `
+    <div class="prompt-sentence">${blankSentence(e.exampleFr, e.form)}</div>
+    <div class="tag">${escapeHtml(e.mood)} · ${escapeHtml(e.tense)} · ${escapeHtml(e.person)} · ${escapeHtml(e.infinitive)}</div>
+    <div class="prompt-audio-row">
+      <button class="big-speak-btn" id="play-audio-btn" aria-label="Ouvir frase">${SPEAK_ICON}</button>
+    </div>
+  `;
+
+  return `
+    <div class="practice-card">
+      <div class="progress-row">
+        <span>${qIndex + 1} / ${queue.length}</span>
+        <span>acertos ${sessionCorrect} · erros ${sessionWrong}</span>
+      </div>
+      ${promptHtml}
+      <div class="letters">${lettersHtml}</div>
+      <input type="text" id="type-input" class="type-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="forma conjugada...">
+      <div class="accents-row">${ACCENTS.map(a => `<button class="accent-btn" data-accent="${a}">${a}</button>`).join('')}</div>
+      <div class="feedback-msg ${feedback.kind}">${escapeHtml(feedback.text)}</div>
+      ${revealAnswer ? `<div class="answer-reveal">${escapeHtml(e.form)} <button class="speak-btn" data-speak="${escapeHtml(e.form)}" aria-label="Ouvir forma">${SPEAK_ICON}</button></div>` : ''}
+      <div class="practice-actions">
+        <button id="check-btn">Verificar</button>
+        <button id="reveal-btn" class="secondary">Mostrar resposta</button>
+        <button id="skip-btn" class="secondary">Pular</button>
+        <button id="stop-btn" class="secondary">Encerrar sessão</button>
+      </div>
+    </div>
+  `;
+}
+
+function treinoSummaryHtml() {
+  const total = sessionCorrect + sessionWrong;
+  const pct = total ? Math.round((sessionCorrect / total) * 100) : 0;
+  return `
+    <div class="panel">
+      <h2>Sessão concluída</h2>
+      <p class="summary-stat">Formas praticadas: ${queue.length}</p>
+      <p class="summary-stat" style="color:var(--green);">Certas: ${sessionCorrect}</p>
+      <p class="summary-stat" style="color:var(--red);">Erros: ${sessionWrong}</p>
+      <p class="summary-stat">Aproveitamento: ${pct}%</p>
+      <div class="row" style="margin-top:16px;">
+        <button id="restart-btn" class="rust">Treinar de novo</button>
+        <button id="back-setup-btn" class="secondary">Voltar às configurações</button>
+      </div>
+    </div>
+  `;
+}
+
+function referenciaHtml() {
+  if (!entries.length) return `<div class="panel"><p class="empty-hint">Importe conjugações na aba Importar primeiro.</p></div>`;
+  const allMoods = moods();
+  if (!refMood || !allMoods.includes(refMood)) refMood = allMoods[0];
+  const allTenses = tenses(refMood);
+  if (!refTense || !allTenses.includes(refTense)) refTense = allTenses[0];
+
+  const moodTabs = allMoods.map(m => `<span class="ref-tab ${refMood === m ? 'active' : ''}" data-ref-mood="${escapeHtml(m)}">${escapeHtml(m)}</span>`).join('');
+  const tenseTabs = allTenses.map(t => `<span class="ref-tab ${refTense === t ? 'active' : ''}" data-ref-tense="${escapeHtml(t)}">${escapeHtml(t)}</span>`).join('');
+
+  const relevant = entries.filter(e => e.mood === refMood && e.tense === refTense);
+  const byVerb = {};
+  relevant.forEach(e => { (byVerb[e.infinitive] = byVerb[e.infinitive] || []).push(e); });
+
+  const verbBlocks = Object.keys(byVerb).sort().map(inf => {
+    const list = byVerb[inf];
+    const meaning = list[0].meaning;
+    const rows = list.map(e => `
+      <div class="conj-row">
+        <span class="conj-person">${escapeHtml(e.person)}</span>
+        <span class="conj-form">${escapeHtml(e.form)}</span>
+        <button class="speak-btn" data-speak="${escapeHtml(e.form)}" aria-label="Ouvir forma">${SPEAK_ICON}</button>
+      </div>
+      <div class="conj-example">
+        ${escapeHtml(e.exampleFr)} <button class="speak-btn" data-speak="${escapeHtml(e.exampleFr)}" aria-label="Ouvir frase">${SPEAK_ICON}</button><br>
+        <span style="color:#9C8F78;">${escapeHtml(e.examplePt)}</span>
+      </div>
+    `).join('');
+    return `
+      <div class="verb-block">
+        <div class="verb-title">${escapeHtml(inf)} <span class="meaning">— ${escapeHtml(meaning)}</span></div>
+        ${rows}
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="panel">
+      <h2>Referência de conjugação</h2>
+      <div class="ref-modo-tabs">${moodTabs}</div>
+      <div class="ref-tempo-tabs">${tenseTabs}</div>
+    </div>
+    ${verbBlocks || '<p class="empty-hint">Nenhum verbo neste modo/tempo.</p>'}
+  `;
+}
+
+function nextWord() {
+  typed = ''; feedback = { text: '', kind: '' }; revealAnswer = false; hasPlayedAudioOnce = false;
+  qIndex++;
+  if (qIndex >= queue.length) trainScreen = 'summary';
+  render();
+}
+function checkAnswer() {
+  const e = queue[qIndex];
+  if (norm(typed) === norm(e.form)) {
+    feedback = { text: 'Certo!', kind: 'ok' };
+    sessionCorrect++;
+    render();
+    setTimeout(nextWord, 500);
+  } else {
+    sessionWrong++;
+    feedback = { text: 'Ainda não — confira as letras e tente de novo.', kind: 'bad' };
+    render();
+  }
+}
+
+function attachHandlers() {
+  document.querySelectorAll('[data-tab]').forEach(el => { el.onclick = () => { currentTab = el.dataset.tab; render(); }; });
+  document.querySelectorAll('[data-speak]').forEach(el => { el.onclick = (e) => { e.stopPropagation(); speak(el.dataset.speak, 'fr-FR'); }; });
+
+  if (currentTab === 'importar') {
+    const importBtn = document.getElementById('import-btn');
+    if (importBtn) importBtn.onclick = async () => {
+      const fileInput = document.getElementById('import-file');
+      const statusEl = document.getElementById('import-status');
+      const file = fileInput.files[0];
+      if (!file) { statusEl.textContent = 'Escolha um arquivo primeiro.'; return; }
+      const text = await file.text();
+      const lines = text.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+      let added = 0, updated = 0;
+      for (const line of lines) {
+        const parts = line.split(';').map(p => p.trim());
+        if (parts.length < 8) continue;
+        const [infinitive, meaning, mood, tense, person, form, exampleFr, examplePt] = parts;
+        const existing = entries.find(e => norm(e.infinitive) === norm(infinitive) && e.mood === mood && e.tense === tense && e.person === person);
+        if (existing) {
+          existing.meaning = meaning; existing.form = form; existing.exampleFr = exampleFr; existing.examplePt = examplePt;
+          updated++;
+        } else {
+          entries.push({ id: uid(), infinitive, meaning, mood, tense, person, form, exampleFr, examplePt });
+          added++;
+        }
+      }
+      await saveEntries();
+      statusEl.textContent = `${added} nova(s), ${updated} atualizada(s).`;
+      render();
+    };
+    const clearBtn = document.getElementById('clear-btn');
+    if (clearBtn) clearBtn.onclick = async () => {
+      if (!confirm('Apagar todas as conjugações carregadas?')) return;
+      entries = [];
+      await saveEntries();
+      render();
+    };
+  }
+
+  if (currentTab === 'treino') {
+    if (trainScreen === 'setup') {
+      const moodSelect = document.getElementById('mood-select');
+      if (moodSelect) moodSelect.onchange = () => { trainSettings.mood = moodSelect.value; trainSettings.tense = 'todos'; render(); };
+      const tenseSelect = document.getElementById('tense-select');
+      if (tenseSelect) tenseSelect.onchange = () => { trainSettings.tense = tenseSelect.value; render(); };
+      const verbSelect = document.getElementById('verb-select');
+      if (verbSelect) verbSelect.onchange = () => { trainSettings.verb = verbSelect.value; render(); };
+      document.querySelectorAll('[data-mode]').forEach(el => { el.onclick = () => { trainSettings.mode = el.dataset.mode; render(); }; });
+      const startBtn = document.getElementById('start-btn');
+      if (startBtn) startBtn.onclick = () => {
+        queue = shuffle(trainPool());
+        qIndex = 0; typed = ''; sessionCorrect = 0; sessionWrong = 0;
+        feedback = { text: '', kind: '' }; revealAnswer = false; hasPlayedAudioOnce = false;
+        trainScreen = 'practice';
+        render();
+      };
+    }
+    if (trainScreen === 'practice') {
+      const inp = document.getElementById('type-input');
+      if (inp) {
+        inp.value = typed;
+        inp.oninput = () => { typed = inp.value; feedback = { text: '', kind: '' }; render();
+          const i2 = document.getElementById('type-input'); if (i2) { i2.focus(); i2.selectionStart = i2.selectionEnd = typed.length; } };
+        inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); checkAnswer(); } };
+      }
+      document.querySelectorAll('[data-accent]').forEach(el => { el.onclick = () => { typed += el.dataset.accent; render(); }; });
+      const checkBtn = document.getElementById('check-btn');
+      if (checkBtn) checkBtn.onclick = checkAnswer;
+      const revealBtn = document.getElementById('reveal-btn');
+      if (revealBtn) revealBtn.onclick = () => { revealAnswer = true; sessionWrong++; feedback = { text: 'Resposta revelada.', kind: 'bad' }; render(); };
+      const skipBtn = document.getElementById('skip-btn');
+      if (skipBtn) skipBtn.onclick = () => nextWord();
+      const stopBtn = document.getElementById('stop-btn');
+      if (stopBtn) stopBtn.onclick = () => { trainScreen = 'summary'; render(); };
+      const playBtn = document.getElementById('play-audio-btn');
+      if (playBtn) playBtn.onclick = () => { const e = queue[qIndex]; speak(e.exampleFr, 'fr-FR'); };
+    }
+    if (trainScreen === 'summary') {
+      const restartBtn = document.getElementById('restart-btn');
+      if (restartBtn) restartBtn.onclick = () => {
+        queue = shuffle(trainPool());
+        qIndex = 0; typed = ''; sessionCorrect = 0; sessionWrong = 0;
+        feedback = { text: '', kind: '' }; revealAnswer = false; hasPlayedAudioOnce = false;
+        trainScreen = 'practice';
+        render();
+      };
+      const backBtn = document.getElementById('back-setup-btn');
+      if (backBtn) backBtn.onclick = () => { trainScreen = 'setup'; render(); };
+    }
+  }
+
+  if (currentTab === 'referencia') {
+    document.querySelectorAll('[data-ref-mood]').forEach(el => { el.onclick = () => { refMood = el.dataset.refMood; refTense = null; render(); }; });
+    document.querySelectorAll('[data-ref-tense]').forEach(el => { el.onclick = () => { refTense = el.dataset.refTense; render(); }; });
+  }
+}
+
+(async function init() {
+  await loadEntries();
+  render();
+})();
+</script>
+</body>
+</html>
